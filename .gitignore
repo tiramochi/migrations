@@ -1,0 +1,6 @@
+# Sign-ins, logs and results that may hold private file names
+rclone.conf
+*.log
+*.csv
+SHA256SUMS
+__pycache__/
