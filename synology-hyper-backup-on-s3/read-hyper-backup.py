@@ -9,7 +9,7 @@ See README.md for how it was tested and what it doesn't support.
   python read-hyper-backup.py <folder.hbk> test --count 50
   python read-hyper-backup.py <folder.hbk> restore <new folder> [--match TEXT] [--skip-duplicates]
 """
-import argparse, csv, hashlib, os, random, re, sqlite3, stat, sys, zlib
+import argparse, csv, hashlib, os, pathlib, random, re, sqlite3, stat, sys, zlib
 from collections import OrderedDict
 
 SHARD = 8 << 20          # every index file is 8 MiB, except the last one
@@ -98,8 +98,8 @@ class Backup:
             if share.startswith('@'): continue
             folder = os.path.join(shares, share)
             versions = [int(m[1]) for f in os.listdir(folder) if (m := re.match(r'(\d+)\.db', f))]
-            path = os.path.abspath(newest(folder, f'{max(versions)}.db'))
-            db = sqlite3.connect('file:' + path.replace('\\', '/').replace('?', '%3f') + '?mode=ro&immutable=1', uri=True)
+            path = pathlib.Path(newest(folder, f'{max(versions)}.db')).resolve()
+            db = sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True)
             db.text_factory = lambda b: b.decode('utf-8', 'replace')
             rows = {r[0]: r for r in db.execute(
                 'SELECT name_id_v2, pname_id_v2, file_name, off_virtual_file, size, mtime_sec, mode FROM version_list')}
